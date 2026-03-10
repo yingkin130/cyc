@@ -5,7 +5,7 @@ import { useCyclingSensor } from '../hooks/useCyclingSensor';
 import './Dashboard.css';
 
 const Dashboard: React.FC = () => {
-    const { isConnected, speedKmH, distanceKm, connect, disconnect, error } = useCyclingSensor();
+    const { isConnected, speedKmH, distanceKm, cadenceRpm, connect, disconnect, error } = useCyclingSensor();
 
     const handleConnectClick = () => {
         if (isConnected) {
@@ -14,6 +14,10 @@ const Dashboard: React.FC = () => {
             connect();
         }
     };
+
+    // If we have cadence but no speed, it might be a cadence-only sensor
+    const mainValue = speedKmH > 0 || cadenceRpm === 0 ? speedKmH : cadenceRpm;
+    const mainUnit = speedKmH > 0 || cadenceRpm === 0 ? 'km/h' : 'RPM';
 
     return (
         <div className="dashboard-grid">
@@ -35,7 +39,7 @@ const Dashboard: React.FC = () => {
 
             <main className="dashboard-content">
                 <section className="main-display">
-                    <Speedometer speed={speedKmH} />
+                    <Speedometer speed={mainValue} unit={mainUnit} />
                 </section>
 
                 <aside className="stats-sidebar">
@@ -45,18 +49,18 @@ const Dashboard: React.FC = () => {
                         highlight={isConnected}
                     />
                     <StatCard
+                        title="Cadence"
+                        value={isConnected ? `${cadenceRpm.toFixed(0)}` : '--'}
+                        subtitle="RPM"
+                        highlight={cadenceRpm > 0}
+                    />
+                    <StatCard
                         title="Distance"
                         value={`${distanceKm.toFixed(2)} km`}
                     />
                     <StatCard
-                        title="Max Speed"
-                        value={isConnected && speedKmH > 0 ? `${Math.max(speedKmH, 0).toFixed(1)}` : '--'}
-                        subtitle="km/h"
-                    />
-                    <StatCard
-                        title="Est. Gear Ratio"
-                        value={isConnected && speedKmH > 15 ? '48:16' : '--'}
-                        subtitle="Based on generic 90rpm cadence"
+                        title="Speed"
+                        value={isConnected ? `${speedKmH.toFixed(1)} km/h` : '--'}
                     />
                 </aside>
             </main>
